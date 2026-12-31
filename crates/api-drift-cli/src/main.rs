@@ -193,11 +193,10 @@ fn cmd_note(
     // auto-recorded one (empty note), carry its breaks so the note keeps the
     // diff detail.
     let prev = entries.iter().rev().find(|e| e.surface == surface);
-    let from = prev.map(|e| e.to.clone()).unwrap_or_default();
+    let from = prev.map_or_else(String::new, |e| e.to.clone());
     let breaks = prev
         .filter(|e| e.note.trim().is_empty())
-        .map(|e| e.breaks.clone())
-        .unwrap_or_default();
+        .map_or_else(Vec::new, |e| e.breaks.clone());
 
     let entry = LedgerEntry {
         ts: unix_secs(),
