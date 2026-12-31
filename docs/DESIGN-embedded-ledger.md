@@ -174,7 +174,8 @@ These are prerequisites, not nice-to-haves: the ledger will auto-apply what
 3. `classify`: `SignatureChanged` on `Function`/`Method` defaults to
    `Breaking` (Rust has no default args); a small widening allowlist
    (`&str → impl Into<String>`, `&T → impl AsRef<T>`, `T → impl Into<T>`)
-   downgrades to `Compatible`. `Added` + `Variant` → `Warning` with an
+   downgrades to `Compatible`. (APIDRIFT-24 took `&T → impl AsRef<T>` and
+   `T → impl Into<T>` off the list: both stop callers compiling.) `Added` + `Variant` → `Warning` with an
    `add-match-arm` suggestion; `Added` + public `Field` → `Warning`.
 4. `Suggestion.action` becomes an enum with structured fields
    (`RenameCall { from, to }`, `AddMatchArm { enum_path, variant }`,

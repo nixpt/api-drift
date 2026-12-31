@@ -9,6 +9,12 @@ All notable changes to api-drift are recorded here. The format follows
 
 ### Added
 
+- `surface::WireSurface` and `snapshot::WIRE_ATTR` (APIDRIFT-23): a surface for
+  wire and file-format tables (opcodes, record tags, format version constants).
+  A changed entry is `Breaking`, because data already written carries the old
+  value, and an added one is a `Warning`, because older readers do not know it.
+  The format's version is the snapshot's version label. `CatalogSurface` is
+  unchanged: a changed catalog row is still a `Warning`.
 - `producer` (APIDRIFT-22): **inherent methods and associated consts** are now
   tracked. rustdoc lists an inherent method in `paths` only when something links
   to it, so a `paths`-only walk saw a fraction of a type's methods; the producer
@@ -32,6 +38,14 @@ All notable changes to api-drift are recorded here. The format follows
 
 ### Fixed
 
+- `classify` (APIDRIFT-24): a widened parameter no longer hides another change.
+  The allowlist matched fragments anywhere in the signature text, so
+  `f(x: &str)` → `f(x: impl Into<String>, y: u8)` came out `Compatible`. Now
+  only parameter types may differ, position by position.
+- `classify` (APIDRIFT-24): `Vec<T>` → `&[T]`, `T` → `impl Into<T>` and `&T` →
+  `impl AsRef<T>` are `Breaking`. Each stops callers compiling: a mismatched
+  type, an argument that no longer infers (`f(1)`, `f(x.into())`), and a missing
+  `T: AsRef<T>`. `&Vec<T>` → `&[T]` is now recognised for any element type.
 - `classify`: a signature change on a re-export-backed (`re_export`) item is a
   `Warning`, not `Breaking` — the defining crate owns that shape.
 - `api-drift-ledger`: `API_DRIFT_UPDATE=1` now rewrites an **existing**

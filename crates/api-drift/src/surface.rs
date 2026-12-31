@@ -10,7 +10,7 @@
 //! behind features (see [`crate::producer`]) or in hand-written
 //! `contract_surface()` fns like the design doc's `bro_tui::acp` example.
 
-use crate::snapshot::{ApiSnapshot, Item, ItemKind};
+use crate::snapshot::{ApiSnapshot, Item, ItemKind, WIRE_ATTR};
 
 /// A named contract whose current shape can be inventoried.
 ///
@@ -165,6 +165,60 @@ macro_rules! catalog_surface {
             &[$( ($key, $sig, &[] as &[&str]) ),*],
         )
     };
+}
+
+/// A [`Surface`] over a wire or file-format table: opcodes, record tags,
+/// format version constants. Each entry becomes an [`ItemKind::Row`] item
+/// marked [`WIRE_ATTR`]; `path` is the entry's name (e.g. `cvm1::ADD`), `sig`
+/// is everything a reader needs to decode it (e.g. `0x10 operand=None`).
+///
+/// Use this and not [`CatalogSurface`] when the value itself is the contract.
+/// A changed entry is Breaking here (a renumbered opcode makes existing data
+/// decode as something else), where a changed catalog row is a Warning. An
+/// added entry is a Warning (older readers refuse it), a removed one Breaking.
+///
+/// `version` is the format's own version. It becomes the snapshot's version
+/// label, so each ledger line shows which format version a change was made
+/// under, and two lines with one version show a table that moved without a
+/// bump.
+///
+/// Derive the entries from the code that reads the format; a list typed by
+/// hand misses the entry nobody remembered to add.
+#[derive(Debug, Clone)]
+pub struct WireSurface {
+    surface_name: &'static str,
+    version: String,
+    entries: Vec<Item>,
+}
+
+impl WireSurface {
+    /// Build from entries: `(path, sig)`.
+    pub fn new<P: AsRef<str>, S: AsRef<str>>(
+        surface_name: &'static str,
+        version: &str,
+        entries: impl IntoIterator<Item = (P, S)>,
+    ) -> Self {
+        Self {
+            surface_name,
+            version: version.to_owned(),
+            entries: entries
+                .into_iter()
+                .map(|(path, sig)| {
+                    Item::new(path.as_ref(), ItemKind::Row, sig.as_ref()).with_attr(WIRE_ATTR)
+                })
+                .collect(),
+        }
+    }
+}
+
+impl Surface for WireSurface {
+    fn name(&self) -> &str {
+        self.surface_name
+    }
+
+    fn snapshot(&self) -> ApiSnapshot {
+        ApiSnapshot::new(&self.version, self.entries.clone())
+    }
 }
 
 /// A [`Surface`] over a protocol's methods — ACP/MCP tool calls. Each method
@@ -380,6 +434,34 @@ mod tests {
         let back = crate::snapshot_file::parse_snapshot_file(&text).unwrap();
         assert_eq!(back.items, file.items);
         assert_eq!(back.items[0].kind, ItemKind::Row);
+    }
+
+    #[test]
+    fn wire_table_add_remove_renumber() {
+        let table = |version: &str, rows: &[(&str, &str)]| {
+            WireSurface::new("ops", version, rows.iter().copied()).snapshot()
+        };
+        let old = table("1", &[("op::ADD", "0x10"), ("op::SUB", "0x11")]);
+        assert_eq!(old.version, "1");
+        assert!(old.items.iter().all(|i| i.has_attr(WIRE_ATTR)));
+
+        let new = table("1", &[("op::ADD", "0x12"), ("op::MUL", "0x13")]);
+        let got: Vec<_> = classify_diff(&diff_snapshots(&old, &new))
+            .into_iter()
+            .map(|b| (b.path, b.kind, b.severity))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                (
+                    "op::ADD".to_owned(),
+                    BreakKind::SignatureChanged,
+                    Severity::Breaking
+                ),
+                ("op::MUL".to_owned(), BreakKind::Added, Severity::Warning),
+                ("op::SUB".to_owned(), BreakKind::Removed, Severity::Breaking),
+            ]
+        );
     }
 
     fn proto() -> ProtocolSurface {

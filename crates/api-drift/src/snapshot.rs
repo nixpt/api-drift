@@ -10,6 +10,13 @@
 /// defining crate (Warning, not Breaking).
 pub const RE_EXPORT_ATTR: &str = "re_export";
 
+/// Attribute marker for a value that is written into data or sent to another
+/// process: an opcode byte, a tag, a format version. `classify` rates a
+/// changed signature on such an item as Breaking whatever its kind, because
+/// data written before the change still carries the old value, and an added
+/// one as Warning, because older readers do not know it.
+pub const WIRE_ATTR: &str = "wire";
+
 /// What kind of public item this is. Used by `classify` to tell a
 /// struct-field removal apart from a function-signature change.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
