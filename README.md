@@ -76,7 +76,9 @@ rustdoc JSON    versioned      ApiDiff   ClassifiedBreak  Suggestion   codemod /
 | item added | Compatible | nothing downstream references it yet |
 | enum variant or struct field added | Warning | exhaustive matches and struct literals break; Compatible if the parent is `non_exhaustive` or the item is `deprecated` |
 | item removed | Breaking | references stop resolving |
-| function or method signature changed | Breaking | Rust has no default arguments; Compatible only when the change matches the widening allowlist (`&str` → `impl Into<String>`, `&T` → `impl AsRef<T>`, …) |
+| function or method signature changed | Breaking | Rust has no default arguments; Compatible only when the change is a listed widening of one or more parameter types and nothing else (`&str` → `impl Into<String>` or `impl AsRef<str>`, `&String` → `impl AsRef<str>`, `&Vec<T>` → `&[T]`) |
+| `wire` entry changed (`WireSurface`: opcodes, tags, format versions) | Breaking | data already written carries the old value |
+| `wire` entry added | Warning | older readers do not know it |
 | other kinds, signature changed | Warning | shape moved, may still compile |
 | item kind changed (struct → enum, …) | Breaking | usage must be reworked |
 

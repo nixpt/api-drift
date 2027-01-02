@@ -5,6 +5,8 @@
 | ID | Task | Notes |
 |----|------|-------|
 | [APIDRIFT-8](./tickets/APIDRIFT-8-protocol-surface.md) | protocol surface — 8a api-drift-side (ProtocolSurface + schema_hash) | 8b bro-tui embed gated on bro-cli settling |
+| [APIDRIFT-23](./tickets/APIDRIFT-23-wire-surface.md) | wire surface: a changed opcode or tag is Breaking | in review; first user nixpt/crush-ast |
+| [APIDRIFT-24](./tickets/APIDRIFT-24-widening-per-parameter.md) | widening allowlist reads parameters, not text | in review |
 
 ## Blocked
 

@@ -19,8 +19,10 @@ None yet. First candidates: real arniko rustdoc-JSON snapshots + a call-site cod
   guarded by `is_winner`; APIDRIFT-4 regression test).
 - `classify`: `Added` = Compatible, except `Variant`/`Field` = Warning (match
   arms / struct literals); `Removed` = Breaking; fn/method `SignatureChanged`
-  = Breaking unless the widening allowlist hits (else Compatible); other kinds
-  = Warning; kind change = Breaking. `ClassifiedBreak` carries `item_kind`.
+  = Breaking unless only parameter types moved and each is an allowlisted
+  widening (else Compatible); other kinds = Warning; kind change = Breaking.
+  An item marked `wire` (`WireSurface`) overrides its kind: changed = Breaking,
+  added = Warning. `ClassifiedBreak` carries `item_kind`.
 - `suggest`: rename folds only on same parent + same kind + signal
   (sig-modulo-leaf → auto `rename-call`; edit distance ≤ 8 → non-auto
   `review-rename`); Added `Variant` → `add-match-arm`, Added `Field` →

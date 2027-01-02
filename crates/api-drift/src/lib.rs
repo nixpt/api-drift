@@ -55,4 +55,4 @@ pub use suggest::autoimmune_guard;
 pub use suggest::{Suggestion, SuggestionAction};
 #[cfg(feature = "producer")]
 pub use surface::RustPublicSurface;
-pub use surface::{CatalogSurface, EnumSurface, ProtocolSurface, Surface};
+pub use surface::{CatalogSurface, EnumSurface, ProtocolSurface, Surface, WireSurface};

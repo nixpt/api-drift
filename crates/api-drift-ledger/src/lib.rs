@@ -31,7 +31,7 @@
 //! The workflow mirrors evorium's canopy cycle: diff (plan) → verify →
 //! append (commit). Corrections append, never rewrite (append-only JSONL).
 
-pub use api_drift::surface::{EnumSurface, Surface};
+pub use api_drift::surface::{EnumSurface, Surface, WireSurface};
 pub use api_drift::{ApiSnapshot, ClassifiedBreak, SnapshotFileError};
 
 use api_drift::classify::classify_diff;
