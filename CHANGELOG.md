@@ -7,6 +7,41 @@ All notable changes to api-drift are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-02
+
+- Merge pull request #15 from nixpt/agent/claude/APIDRIFT-23-wire-tables
+- feat: wire surface, and a widening check that reads parameters (APIDRIFT-23, APIDRIFT-24)
+- chore(cli): satisfy clippy 1.100 map_unwrap_or
+- Merge pull request #12 from nixpt/agent/vega/APIDRIFT-22-inherent-methods
+- docs: APIDRIFT-22 ticket and changelog entry
+- chore(producer): track inherent methods and associated consts (APIDRIFT-22)
+- Merge pull request #11 from nixpt/agent/vega/APIDRIFT-CI-1
+- ci: fix the three failing jobs (readme path, fmt/clippy, msrv lock)
+- Merge pull request #10 from nixpt/agent/opencode/APIDRIFT-21-reexport-materialization
+- memory: APIDRIFT-21 is PR #10 (open, mergeable)
+- memory: record APIDRIFT-21 (re-export materialization + id normalization)
+- producer: materialize re-exports + normalize rustdoc ids (APIDRIFT-21)
+- Merge pull request #8 from nixpt/agent/nixp/APIDRIFT-15-20-fleet-consumers
+- plan: file APIDRIFT-15..20 fleet consumers + docs/CONSUMERS.md (six producer→consumer pairs found 2026-09-16)
+- handoff: session summary + gated next steps (bro-cli)
+- APIDRIFT-10: api-drift CLI (check + note, --json; affected/release-hint stubbed)
+- APIDRIFT-12: autoimmune_guard + Suggestion.confidence (evorium auto-apply guard)
+- APIDRIFT-7: RustPublicSurface (producer as a Surface) + arniko rustdoc ledger demo
+- APIDRIFT-8a: ProtocolSurface + schema_hash + protocol_surface! (8b/9 held: bro-cli in flux)
+- APIDRIFT-14: ItemKind::Row + CatalogSurface + catalog_surface! for data contracts
+- APIDRIFT-14: checkstand product catalog as a data surface (ItemKind::Row + CatalogSurface)
+- APIDRIFT-13: survey checkstand (manual drift discipline -> borrow real-server bar, schemars schema sig, breadboard)
+- APIDRIFT-6: workspace conversion + api-drift-ledger crate + Surface/enum_surface! + dogfood
+- Merge pull request #6 from nixpt/agent/claude/APIDRIFT-PUBLISH-VERIFY
+- ci(publish): verify_auth dispatch input proves the Trusted Publishing exchange without publishing
+- Merge pull request #5 from nixpt/agent/claude/APIDRIFT-PUBLISH
+- ci: tag-triggered crates.io publish workflow; exclude assets/ from the package; absolute README banner URL
+- docs(branding): official logos, icons, banners, and brand guidelines (#4)
+- Merge pull request #3 from nixpt/agent/claude/APIDRIFT-RELEASE
+- ci: release channel — bump-version script + release workflow (squadron bump-version --install)
+
+
+
 ### Added
 
 - `surface::WireSurface` and `snapshot::WIRE_ATTR` (APIDRIFT-23): a surface for
